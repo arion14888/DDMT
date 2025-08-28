@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DDMT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #1a1a1a;
+            --dark-gray: #282828;
+            --gray: #444444;
+            --light-gray: #666666;
+            --white: #ffffff;
+            --purple: #d8bfd8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            line-height: 1.4;
+            color: var(--white);
+            background-color: var(--black);
+            padding: 12px;
+            min-height: 100vh;
+            position: relative;
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            bottom: -150px;
+            left: -150px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(216, 191, 216, 0.5) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(30px);
+        }
+        
+        body::after {
+            content: "";
+            position: fixed;
+            top: -150px;
+            right: -150px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(216, 191, 216, 0.5) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(30px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--purple);
+            margin-bottom: 6px;
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+
+        .card {
+            background: rgba(40, 40, 40, 0.7);
+            border-radius: 6px;
+            border: 1px solid var(--light-gray);
+            padding: 15px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 0 8px 0 rgba(0,0,0,0.5);
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--purple);
+            font-size: 0.8rem;
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+
+        input, button, select {
+            padding: 8px;
+            border: 1px solid var(--light-gray);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-family: 'Nunito', sans-serif;
+            background-color: rgba(255,255,255,0.1);
+            color: var(--white);
+            outline: none;
+            backdrop-filter: blur(8px);
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 3px rgba(216, 191, 216, 0.3);
+        }
+
+        button {
+            background-color: var(--purple);
+            color: var(--black);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #c9a9c9;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background-color: var(--light-gray);
+            color: var(--lighter-gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .resolution-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .resolution-btn {
+            flex: 1;
+            background-color: rgba(255,255,255,0.1);
+            color: var(--white);
+            border: 1px solid var(--light-gray);
+            backdrop-filter: blur(8px);
+            font-size: 0.75rem;
+            padding: 8px;
+        }
+
+        .resolution-btn.active {
+            background-color: var(--purple);
+            color: var(--black);
+            border-color: var(--purple);
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 100%;
+            display: block;
+            margin: 15px auto 0;
+            border-radius: 4px;
+            border: 1px solid var(--light-gray);
+            background-color: rgba(0,0,0,0.3);
+            image-rendering: pixelated;
+            backdrop-filter: blur(8px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            color: var(--white);
+            border: 1px solid var(--light-gray);
+            backdrop-filter: blur(8px);
+            font-size: 0.8rem;
+        }
+
+        footer {
+            text-align: right;
+            margin-top: 15px;
+            color: var(--light-gray);
+            font-size: 0.75rem;
+            padding-right: 8px;
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+
+        .footer-link {
+            color: var(--light-gray);
+            text-decoration: none;
+            transition: color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .footer-link:hover {
+            color: var(--purple);
+        }
+
+        .footer-link:active {
+            color: var(--white);
+        }
+
+        .mode-container {
+            background: rgba(40, 40, 40, 0.7);
+            border-radius: 6px;
+            border: 1px solid var(--light-gray);
+            padding: 10px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 0 8px 0 rgba(0,0,0,0.5);
+            position: sticky;
+            top: 8px;
+            z-index: 100;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px;
+            font-size: 0.8rem;
+            background-color: rgba(255,255,255,0.1);
+            border: 1px solid var(--light-gray);
+            color: var(--white);
+            backdrop-filter: blur(8px);
+            font-weight: 600;
+            min-width: 0;
+            width: 50%;
+        }
+
+        .mode-btn.active {
+            background-color: var(--purple);
+            color: var(--black);
+            border-color: var(--purple);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .buttons, .resolution-buttons {
+                flex-direction: column;
+                gap: 6px;
+            }
+            
+            .mode-selector {
+                flex-direction: row;
+                gap: 6px;
+            }
+            
+            .mode-btn {
+                width: 50%;
+                font-size: 0.75rem;
+                padding: 6px;
+            }
+            
+            input, button, select {
+                padding: 6px;
+                font-size: 0.75rem;
+            }
+            
+            .resolution-btn {
+                font-size: 0.75rem;
+                padding: 6px;
+            }
+            
+            .card, .mode-container {
+                padding: 10px;
+            }
+            
+            .mode-container {
+                top: 0;
+                margin-bottom: 10px;
+            }
+        }
+
+        input[type="color"] {
+            height: 35px;
+            cursor: pointer;
+            padding: 3px;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid var(--light-gray);
+            border-radius: 3px;
+        }
+
+        input[type="color"]::-moz-color-swatch {
+            border: 1px solid var(--light-gray);
+            border-radius: 3px;
+        }
+
+        @viewport {
+            width: device-width;
+            zoom: 1.0;
+            min-zoom: 1.0;
+            max-zoom: 1.0;
+            user-zoom: fixed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ГЕНЕРАТОР ТЕКСТОВОГО MAPRES ДЛЯ ДДНЕТ</h1>
+        </header>
+        
+        <div class="mode-container">
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="1">ТЕКСТ</button>
+                <button class="mode-btn" data-mode="2">СИМВОЛЫ</button>
+            </div>
+        </div>
+        
+        <main class="card" id="mode1">
+            <div class="resolution-buttons">
+                <button class="resolution-btn active" data-resolution="2048" data-fontsize="250">2K (2048x2048)</button>
+                <button class="resolution-btn" data-resolution="4096" data-fontsize="500">4K (4096x4096)</button>
+                <button class="resolution-btn" data-resolution="8192" data-fontsize="1000">8K (8192x8192)</button>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label>НАЗВАНИЕ ШРИФТА:</label>
+                    <input type="text" id="fontName" value="Nunito">
+                </div>
+                
+                <div class="control-group">
+                    <label>РАЗМЕР ШРИФТА:</label>
+                    <input type="number" id="fontSize" min="8" max="2048" value="250">
+                </div>
+                
+                <div class="control-group">
+                    <label>ЦВЕТ ТЕКСТА:</label>
+                    <input type="color" id="textColor" value="#d8bfd8">
+                </div>
+                
+                <div class="control-group">
+                    <label>ТЕКСТ ДЛЯ ОТОБРАЖЕНИЯ:</label>
+                    <input type="text" id="displayText" value="TEEWORLD">
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button id="createBtn1">СОЗДАТЬ</button>
+                <button id="downloadBtn1">СКАЧАТЬ</button>
+            </div>
+            
+            <div class="loading" id="loading1">
+                ЗАГРУЗКА...
+            </div>
+            
+            <canvas id="canvas1" width="2048" height="2048"></canvas>
+        </main>
+
+        <main class="card hidden" id="mode2">
+            <div class="resolution-buttons">
+                <button class="resolution-btn active" data-resolution="2048" data-fontsize="100">2K (2048x2048)</button>
+                <button class="resolution-btn" data-resolution="4096" data-fontsize="200">4K (4096x4096)</button>
+                <button class="resolution-btn" data-resolution="8192" data-fontsize="400">8K (8192x8192)</button>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label>НАЗВАНИЕ ШРИФТА:</label>
+                    <input type="text" id="fontName2" value="Nunito">
+                </div>
+                
+                <div class="control-group">
+                    <label>РАЗМЕР ШРИФТА:</label>
+                    <input type="number" id="fontSize2" min="8" max="512" value="100">
+                </div>
+                
+                <div class="control-group">
+                    <label>ЦВЕТ ТЕКСТА:</label>
+                    <input type="color" id="textColor2" value="#d8bfd8">
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button id="createBtn2">СОЗДАТЬ</button>
+                <button id="downloadBtn2">СКАЧАТЬ</button>
+            </div>
+            
+            <div class="loading" id="loading2">
+                ЗАГРУЗКА...
+            </div>
+            
+            <canvas id="canvas2" width="2048" height="2048"></canvas>
+        </main>
+        
+        <footer>
+            <a href="https://arioncheck.ru" class="footer-link" target="_blank">BY ARIONCHECK</a>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('wheel', function(e) {
+            if (e.ctrlKey) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchstart', function(e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        document.addEventListener('gesturestart', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+        const numbers = '0123456789';
+
+        const fontNameInput = document.getElementById('fontName');
+        const fontSizeInput = document.getElementById('fontSize');
+        const textColorInput = document.getElementById('textColor');
+        const displayText = document.getElementById('displayText');
+        const createBtn1 = document.getElementById('createBtn1');
+        const downloadBtn1 = document.getElementById('downloadBtn1');
+        const canvas1 = document.getElementById('canvas1');
+        const ctx1 = canvas1.getContext('2d', { willReadFrequently: true });
+        const loading1 = document.getElementById('loading1');
+        const resolutionBtns1 = document.querySelectorAll('#mode1 .resolution-btn');
+
+        const fontNameInput2 = document.getElementById('fontName2');
+        const fontSizeInput2 = document.getElementById('fontSize2');
+        const textColorInput2 = document.getElementById('textColor2');
+        const createBtn2 = document.getElementById('createBtn2');
+        const downloadBtn2 = document.getElementById('downloadBtn2');
+        const canvas2 = document.getElementById('canvas2');
+        const ctx2 = canvas2.getContext('2d', { willReadFrequently: true });
+        const loading2 = document.getElementById('loading2');
+        const resolutionBtns2 = document.querySelectorAll('#mode2 .resolution-btn');
+
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        let currentResolution = 2048;
+        let currentMode = 1;
+
+        function set2KResolution(mode) {
+            if (mode === 1) {
+                resolutionBtns1.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.resolution === '2048') {
+                        btn.classList.add('active');
+                        fontSizeInput.value = btn.dataset.fontsize;
+                    }
+                });
+                canvas1.width = 2048;
+                canvas1.height = 2048;
+                currentResolution = 2048;
+                drawText();
+            } else {
+                resolutionBtns2.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.resolution === '2048') {
+                        btn.classList.add('active');
+                        fontSizeInput2.value = btn.dataset.fontsize;
+                    }
+                });
+                canvas2.width = 2048;
+                canvas2.height = 2048;
+                currentResolution = 2048;
+                createTextBlocks();
+            }
+        }
+
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.mode;
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                document.getElementById('mode1').classList.toggle('hidden', mode !== '1');
+                document.getElementById('mode2').classList.toggle('hidden', mode !== '2');
+                
+                currentMode = parseInt(mode);
+                
+                set2KResolution(currentMode);
+            });
+        });
+
+        resolutionBtns1.forEach(btn => {
+            btn.addEventListener('click', () => {
+                resolutionBtns1.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentResolution = parseInt(btn.dataset.resolution);
+                
+                canvas1.width = currentResolution;
+                canvas1.height = currentResolution;
+                fontSizeInput.value = btn.dataset.fontsize;
+                drawText();
+            });
+        });
+
+        resolutionBtns2.forEach(btn => {
+            btn.addEventListener('click', () => {
+                resolutionBtns2.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentResolution = parseInt(btn.dataset.resolution);
+                
+                canvas2.width = currentResolution;
+                canvas2.height = currentResolution;
+                fontSizeInput2.value = btn.dataset.fontsize;
+                createTextBlocks();
+            });
+        });
+
+        async function drawText() {
+            const fontName = fontNameInput.value.trim().split(':')[0];
+            const size = parseInt(fontSizeInput.value);
+            const color = textColorInput.value;
+            const text = displayText.value;
+            
+            loading1.style.display = 'block';
+            createBtn1.disabled = true;
+            downloadBtn1.disabled = true;
+            
+            try {
+                ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+                
+                const fontToLoad = fontName.toLowerCase() === 'nunito' 
+                    ? 'Nunito:wght@700' 
+                    : fontName;
+                
+                const link = document.createElement('link');
+                link.href = `https://fonts.googleapis.com/css2?family=${fontToLoad.replace(/\s+/g, '+')}&display=swap`;
+                link.rel = 'stylesheet';
+                document.head.appendChild(link);
+                
+                await new Promise(resolve => {
+                    document.fonts.ready.then(resolve);
+                    setTimeout(resolve, 1000);
+                });
+                
+                const isNunito = fontName.toLowerCase() === 'nunito';
+                ctx1.font = isNunito ? `700 ${size}px '${fontName}'` : `${size}px '${fontName}'`;
+                ctx1.textAlign = 'center';
+                ctx1.textBaseline = 'middle';
+                ctx1.fillStyle = color;
+                
+                const textWidth = ctx1.measureText(text).width;
+                let actualSize = size;
+                
+                if (textWidth > canvas1.width * 0.9) {
+                    actualSize = Math.floor(size * (canvas1.width * 0.9) / textWidth);
+                    ctx1.font = isNunito ? `700 ${actualSize}px '${fontName}'` : `${actualSize}px '${fontName}'`;
+                }
+                
+                ctx1.fillText(text, canvas1.width / 2, canvas1.height / 2);
+                
+            } catch (error) {
+                alert('ОШИБКА: ' + error.message);
+                console.error(error);
+            } finally {
+                loading1.style.display = 'none';
+                createBtn1.disabled = false;
+                downloadBtn1.disabled = false;
+            }
+        }
+
+        function downloadImage1() {
+            const link = document.createElement('a');
+            const fontName = fontNameInput.value.trim().replace(/\s+/g, '-').toLowerCase();
+            const resolution = `${currentResolution / 1024}k`;
+            link.download = `ddnet-text-${fontName}-${resolution}.png`;
+            link.href = canvas1.toDataURL('image/png');
+            link.click();
+        }
+
+        async function drawCharacterSet(chars, startY, ctx, canvas) {
+            const fontName = fontNameInput2.value.trim().split(':')[0];
+            const size = parseInt(fontSizeInput2.value);
+            const color = textColorInput2.value;
+            
+            const isNunito = fontName.toLowerCase() === 'nunito';
+            ctx.font = isNunito ? `700 ${size}px '${fontName}'` : `${size}px '${fontName}'`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = color;
+            
+            const blockSize = Math.floor(canvas.width / 16);
+            const cols = Math.floor(canvas.width / blockSize);
+            let x = 0, y = startY;
+            
+            for (let i = 0; i < chars.length; i++) {
+                const char = chars[i];
+                
+                if (x >= cols) {
+                    x = 0;
+                    y++;
+                }
+                
+                if ((y + 1) * blockSize > canvas.height) break;
+                
+                const centerX = x * blockSize + blockSize / 2;
+                const centerY = y * blockSize + blockSize / 2;
+                
+                ctx.fillText(char, centerX, centerY);
+                x++;
+            }
+            
+            return y + 2;
+        }
+
+        async function createTextBlocks() {
+            const fontName = fontNameInput2.value.trim().split(':')[0];
+            const size = parseInt(fontSizeInput2.value);
+            const color = textColorInput2.value;
+            
+            loading2.style.display = 'block';
+            createBtn2.disabled = true;
+            downloadBtn2.disabled = true;
+            
+            try {
+                ctx2.clearRect(0, 0, canvas2.width, canvas2.height);
+                
+                const fontToLoad = fontName.toLowerCase() === 'nunito' 
+                    ? 'Nunito:wght@700' 
+                    : fontName;
+                
+                const link = document.createElement('link');
+                link.href = `https://fonts.googleapis.com/css2?family=${fontToLoad.replace(/\s+/g, '+')}&display=swap`;
+                link.rel = 'stylesheet';
+                document.head.appendChild(link);
+                
+                await new Promise(resolve => {
+                    document.fonts.ready.then(resolve);
+                    setTimeout(resolve, 1000);
+                });
+                
+                let nextY = 1;
+                nextY = await drawCharacterSet(uppercase, nextY, ctx2, canvas2);
+                nextY = await drawCharacterSet(lowercase, nextY, ctx2, canvas2);
+                await drawCharacterSet(numbers, nextY, ctx2, canvas2);
+                
+            } catch (error) {
+                alert('ОШИБКА: ' + error.message);
+                console.error(error);
+            } finally {
+                loading2.style.display = 'none';
+                createBtn2.disabled = false;
+                downloadBtn2.disabled = false;
+            }
+        }
+
+        function downloadImage2() {
+            const link = document.createElement('a');
+            const fontName = fontNameInput2.value.trim().replace(/\s+/g, '-').toLowerCase();
+            const resolution = `${currentResolution / 1024}k`;
+            link.download = `ddnet-chars-${fontName}-${resolution}.png`;
+            link.href = canvas2.toDataURL('image/png');
+            link.click();
+        }
+
+        createBtn1.addEventListener('click', drawText);
+        downloadBtn1.addEventListener('click', downloadImage1);
+        createBtn2.addEventListener('click', createTextBlocks);
+        downloadBtn2.addEventListener('click', downloadImage2);
+
+        displayText.addEventListener('input', drawText);
+        fontSizeInput.addEventListener('input', drawText);
+        fontNameInput.addEventListener('input', drawText);
+        textColorInput.addEventListener('input', drawText);
+
+        fontSizeInput2.addEventListener('input', createTextBlocks);
+        fontNameInput2.addEventListener('input', createTextBlocks);
+        textColorInput2.addEventListener('input', createTextBlocks);
+
+        drawText();
+        createTextBlocks();
+    </script>
+</body>
+</html>
